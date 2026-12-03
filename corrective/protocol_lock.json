@@ -1,0 +1,61 @@
+{
+  "created_utc": "2026-11-20T21:31:36Z",
+  "classification": "Post-review corrective analysis; designed after inspection of archived TEST results",
+  "source": "B01_POST_REVIEW_2026/source_snapshot (Paper 1 only)",
+  "source_mutation_forbidden": true,
+  "fixed_dgp": {
+    "dgp_seeds": [9001, 9102, 9203, 9304, 9405, 9506, 9607, 9708, 9809, 9910, 10011, 10112],
+    "effect_regimes": ["NO_INCREMENTAL_MOLECULAR_SIGNAL", "JOINT_MOLECULAR_SYNERGY"],
+    "anchor_test_split_seed": 20260918,
+    "model_train_dev_resplit_seeds": [60601, 60602, 60603],
+    "dgp_reference": "Fixed 588-patient development pool (anchor TRAIN + DEV); fit DGP-only imputer/scaler/PCA before all model resplits; exclude anchor TEST from reference fitting",
+    "model_preprocessing": "Fit imputer/scaler separately on each 441-patient model TRAIN split only",
+    "simulation_generation": "Generate t, y, e, mu0, mu1 and true CATE once for all 736 patients per DGP seed and regime; persist private NPZ and SHA-256; reuse unchanged across three resplits",
+    "evaluation": "Same 148 anchor TEST patients across resplits; TEST never used for parameter selection",
+    "independence": "12 DGP seeds are Monte Carlo clusters conditional on one fixed patient covariate cohort; three resplits are repeated measurements, not independent units"
+  },
+  "clinical_adjustment": {
+    "original_primary_dgp_seeds": [101, 211, 307, 401, 503],
+    "original_split_seed": 20260918,
+    "nuisance": "Original 5-fold TRAIN crossfit of propensity and arm outcomes using all clinical, transcriptomic and RPPA features; DEV/TEST nuisance models fit TRAIN only",
+    "effect_stage": "Clinical-only weighted R-learner: regress (Y-m_hat)/(T-e_hat) on clinical features with weights (T-e_hat)^2; nuisance fit uses all modalities",
+    "diagnostic_oracle_nuisance": "Known simulation e, mu0, mu1, for diagnostic only",
+    "comparators": ["archived_clinical_X", "archived_clinical_T", "archived_full_X", "archived_full_T", "zero_effect"],
+    "ridge_alpha_grid": [1, 10, 100, 1000, 10000, "constant_limit"],
+    "selection": "Observed-outcome R-loss on DEV with TRAIN-fitted full nuisance; true DEV CATE selection reported separately as nondeployable oracle diagnostic"
+  },
+  "nonoracle_tuning": {
+    "primary_dgp_seeds": [101, 211, 307, 401, 503],
+    "classical_min_samples_leaf_grid": [4, 8, 16],
+    "trees_fixed": 300,
+    "criterion": "DEV R-loss using observed T,Y and TRAIN-fitted full nuisance; do not use true DEV CATE for operational selection",
+    "oracle_comparison": "Existing true-DEV-CATE selection remains labeled simulation-only",
+    "test_rule": "Evaluate only the nonoracle-selected and separately labeled oracle-selected candidate after DEV selection"
+  },
+  "fair_neural": {
+    "dgp_seeds": [9001, 9102, 9203, 9304, 9405, 9506, 9607, 9708, 9809, 9910, 10011, 10112],
+    "effect_regimes": ["NO_INCREMENTAL_MOLECULAR_SIGNAL", "JOINT_MOLECULAR_SYNERGY"],
+    "patient_split_seed": 60601,
+    "network_seed": 17,
+    "shared_nuisance": "Same 5-fold all-modality TRAIN nuisance pseudo-outcomes across CM-OSR, Uniform Routing and Bagged Early Fusion",
+    "expert_folds": 5,
+    "bagged_early_fusion_folds": 5,
+    "max_epochs": 250,
+    "patience": 30,
+    "early_stopping": "Training MSE improvement >1e-6, same original CM-OSR expert criterion; record actual epochs/optimizer steps and wall time",
+    "models": ["CM_OSR", "uniform_same_experts", "bagged_early_fusion_5fold_capacity_matched", "full_X_learner", "full_T_learner", "clinical_X_learner", "clinical_T_learner", "zero_effect"],
+    "shared_calibration_grid": [0, 0.25, 0.5, 1],
+    "calibration_selection": "DEV observed-outcome R-loss with TRAIN-fitted full nuisance; report uncalibrated and selected calibrated results separately",
+    "compute_budget_note": "CM-OSR trains four experts with 5 fold fits plus final fits and a router; bagged early fusion trains five fold fits. Match total deployed trainable parameter count within 10%, record unequal fit/gradient budgets, and do not identify architecture or routing causally from this comparison",
+    "independence": "DGP seed is cluster (n=12); one fixed TEST cohort and one learner seed; no generalization claim to new patient cohorts"
+  },
+  "reporting": {
+    "metrics": ["Root-PEHE", "policy_regret", "clipped_Root_PEHE", "out_of_range_fraction"],
+    "ci": "Paired DGP-cluster t intervals; never treat network seeds, resplits or 270 old units as independent",
+    "oracle_constant": "Mean true CATE in TEST; nondeployable lower-bound reference",
+    "ate": "TRAIN-only estimate explicitly separated from crude arm difference and oracle TEST mean",
+    "policy_regret": "Mean(max(true CATE,0)) - mean(true CATE * 1[predicted CATE>0]); simulation-only evaluation",
+    "severe_overlap": "Archived Stage5A severe regime also changes CATE formula; do not label its performance contrast overlap-only",
+    "publication": "No Zenodo upload or patient-level redistribution without rights review and user approval"
+  }
+}

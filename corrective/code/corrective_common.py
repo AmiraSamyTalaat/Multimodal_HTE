@@ -7,7 +7,7 @@ from sklearn.model_selection import train_test_split
 
 COR=Path(__file__).resolve().parents[1]
 REV=COR.parent
-SRC=REV/'source_snapshot'
+SRC=REV/'postreview'/'source_snapshot'
 sys.path.insert(0,str(SRC/'01_CODE'))
 from cm_osr.metrics import root_pehe,policy_regret
 from cm_osr.preprocess import ModalityPreprocessor

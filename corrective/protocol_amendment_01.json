@@ -1,0 +1,7 @@
+{
+  "classification": "Terminology correction; no seed, model, grid, split, or selection rule changed",
+  "supersedes": "protocol_lock.json reporting.oracle_constant wording only",
+  "correction": "The mean true TEST CATE is the best TEST-fitted constant under squared CATE error. Its Root-PEHE equals the TEST SD of true CATE. It is neither a deployable estimator nor a lower bound for all heterogeneous estimators.",
+  "reason": "The earlier phrase 'lower-bound reference' could imply a bound over nonconstant estimators, which is false.",
+  "data_access": "TEST true CATE remains evaluation-only; no model or hyperparameter uses it for operational selection."
+}

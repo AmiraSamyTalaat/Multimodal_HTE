@@ -1,14 +1,14 @@
 from __future__ import annotations
 import csv,importlib.metadata,json,platform,shutil,zipfile
 from pathlib import Path
-from corrective_common import COR,REV,now,sha,write
+from corrective_common import COR,REV,SRC,now,sha,write
 
 ROOT=COR;REPORT=COR/'validation_report.json'
 DENY_NAMES={'patient_id','patient_ids','patient_index','sample_id','sample_ids','tau_true','test_predictions'}
 TABLE_DIRS=[COR/'results/clinical_adjustment',COR/'results/fixed_dgp_splits',
             COR/'results/nonoracle_tuning',COR/'results/fair_neural',COR/'reporting']
-CODE_DIRS=[COR/'code',REV/'source_snapshot/01_CODE/cm_osr',
-           REV/'source_snapshot/01_CODE/scripts',REV/'postreview_code']
+CODE_DIRS=[COR/'code',SRC/'01_CODE/cm_osr',
+           SRC/'01_CODE/scripts',REV/'postreview'/'code']
 TOP=[COR/'protocol_lock.json',COR/'protocol_amendment_01.json',COR/'DATA_RIGHTS_REVIEW.md',
      COR/'RUN_RESUME_CORRECTIVE_NEURAL.cmd',COR/'RUN_RESUME_CORRECTIVE.cmd',
      COR/'CORRECTIVE_REVIEW_REPORT.md',COR/'CORRECTIVE_REVIEW_REPORT_AR.md',
@@ -17,7 +17,7 @@ TOP=[COR/'protocol_lock.json',COR/'protocol_amendment_01.json',COR/'DATA_RIGHTS_
      COR/'experiment_manifest.csv',COR/'RUN_STATUS.json',COR/'validation_report.json',
      COR/'scientific_validation.json',COR/'scientific_validation.csv',
      COR/'environment_kaggle_reference.json',
-     REV/'source_snapshot/requirements.txt']
+     SRC/'requirements.txt']
 def allowed_table(p):
     if p.suffix.lower() not in ('.csv','.json','.md','.txt'):return False
     if any(x.lower() in p.name.lower() for x in ('prediction','patient_audit','private_dgp')):return False
